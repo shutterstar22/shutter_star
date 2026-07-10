@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاتر ستار | نوافذ وأبواب UPVC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 'plex': ['"IBM Plex Sans Arabic"', 'sans-serif'] },
+                    colors: {
+                        primary: '#0B7A6B',
+                        'primary-dark': '#095E51',
+                        'primary-light': '#10A08A',
+                        accent: '#D4A017',
+                        'accent-light': '#F0C94D',
+                        dark: '#1E293B',
+                        muted: '#64748B',
+                        light: '#F5F8F7',
+                        'card-bg': '#F0F5F3',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #0B7A6B;
+            --primary-dark: #095E51;
+            --primary-light: #10A08A;
+            --accent: #D4A017;
+            --accent-light: #F0C94D;
+            --bg: #FFFFFF;
+            --bg-alt: #F5F8F7;
+            --text: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; color: var(--text); background: var(--bg); overflow-x: hidden; }
+
+        /* === شاشة البداية - نافذة UPVC === */
+        .intro-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(135deg, #f8fffe 0%, #eaf5f2 50%, #f0f8f6 100%);
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .upvc-window-container { position: relative; width: 420px; height: 320px; }
+        @media (max-width: 500px) { .upvc-window-container { width: 300px; height: 230px; } }
+
+        .window-outer-frame {
+            position: absolute; inset: 0;
+            background: #fff;
+            border: 14px solid #f0f0f0;
+            border-radius: 8px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15), 0 0 0 3px #e0e0e0, inset 0 0 0 2px #fff;
+            overflow: hidden;
+            display: flex;
+        }
+        .window-panel {
+            flex: 1; position: relative; overflow: hidden;
+            background: linear-gradient(180deg, rgba(180,220,240,0.35) 0%, rgba(200,235,250,0.25) 50%, rgba(170,215,235,0.3) 100%);
+            border-left: 4px solid #e8e8e8;
+            transition: none;
+        }
+        .window-panel:first-child { border-left: none; border-right: 4px solid #e8e8e8; }
+        .window-panel::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.4) 45%, transparent 50%);
+            pointer-events: none;
+        }
+        .mullion-h {
+            position: absolute; top: 50%; left: 0; right: 0; height: 5px;
+            background: #f0f0f0; transform: translateY(-50%);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .mullion-v {
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 5px;
+            background: #f0f0f0; transform: translateX(-50%);
+            box-shadow: 1px 0 2px rgba(0,0,0,0.05);
+        }
+        .window-handle {
+            position: absolute; bottom: 45%; width: 14px; height: 40px;
+            background: linear-gradient(180deg, #e0e0e0, #c8c8c8, #d5d5d5);
+            border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .panel-right .window-handle { left: 10px; }
+        .panel-left .window-handle { right: 10px; }
+
+        .intro-text {
+            position: absolute; bottom: -70px; left: 50%; transform: translateX(-50%);
+            text-align: center; white-space: nowrap;
+        }
+        .intro-text h1 {
+            font-size: 2.2rem; font-weight: 700; color: var(--primary);
+            opacity: 0; transform: scale(0.7);
+        }
+        .intro-text p {
+            font-size: 1rem; color: var(--text-muted);
+            opacity: 0; transform: translateY(10px);
+        }
+
+        /* === شريط التنقل === */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: all 0.4s ease;
+        }
+        .navbar.scrolled { border-bottom-color: var(--border); box-shadow: 0 2px 30px rgba(0,0,0,0.06); }
+        .nav-link {
+            position: relative; padding: 8px 0; font-size: 0.95rem; font-weight: 500;
+            color: var(--text-muted); transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; right: 0; width: 0; height: 2px;
+            background: var(--primary); transition: width 0.3s ease; border-radius: 2px;
+        }
+        .nav-link:hover, .nav-link.active { color: var(--primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        /* === زخارف SVG === */
+        .svg-pattern-bg {
+            position: absolute; inset: 0; opacity: 0.03; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230B7A6B' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .svg-corner-decoration {
+            position: absolute; width: 120px; height: 120px; opacity: 0.08; pointer-events: none;
+        }
+        .section-divider {
+            width: 100%; height: 60px; overflow: hidden; position: relative;
+        }
+        .section-divider svg { width: 100%; height: 100%; }
+
+        /* === البطل === */
+        .hero-section {
+            min-height: 100vh; position: relative; overflow: hidden;
+            background: linear-gradient(170deg, #ffffff 0%, #f0faf7 40%, #e8f5f1 100%);
+        }
+        .hero-window-svg {
+            filter: drop-shadow(0 30px 60px rgba(11,122,107,0.15));
+        }
+
+        /* === البطاقات === */
+        .product-card {
+            background: #fff; border-radius: 16px; overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(11,122,107,0.12);
+            border-color: var(--primary-light);
+        }
+        .product-card .card-img { height: 220px; overflow: hidden; }
+        .product-card .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .product-card:hover .card-img img { transform: scale(1.08); }
+
+        .feature-card {
+            background: #fff; border-radius: 16px; padding: 32px 24px;
+            border: 1px solid var(--border); text-align: center;
+            transition: all 0.4s ease; position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transform: scaleX(0); transition: transform 0.4s ease; transform-origin: right;
+        }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(11,122,107,0.1); }
+        .feature-icon {
+            width: 64px; height: 64px; border-radius: 16px;
+            background: linear-gradient(135deg, #e6f5f2, #d0ede8);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; font-size: 28px; color: var(--primary);
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover .feature-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff; transform: scale(1.1);
+        }
+
+        /* === المعرض === */
+        .gallery-filter-btn {
+            padding: 10px 24px; border-radius: 100px; font-size: 0.9rem; font-weight: 500;
+            border: 2px solid var(--border); background: #fff; color: var(--text-muted);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .gallery-filter-btn:hover, .gallery-filter-btn.active {
+            border-color: var(--primary); background: var(--primary); color: #fff;
+        }
+        .gallery-item {
+            border-radius: 12px; overflow: hidden; cursor: pointer;
+            position: relative; aspect-ratio: 4/3;
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-item .overlay {
+            position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,122,107,0.8), transparent);
+            opacity: 0; transition: opacity 0.4s ease; display: flex; align-items: flex-end; padding: 20px;
+        }
+        .gallery-item:hover .overlay { opacity: 1; }
+        .gallery-item.hidden { display: none; }
+
+        /* === الشهادات === */
+        .testimonial-card {
+            background: #fff; border-radius: 16px; padding: 32px;
+            border: 1px solid var(--border); position: relative;
+            transition: all 0.4s ease;
+        }
+        .testimonial-card:hover { box-shadow: 0 15px 40px rgba(11,122,107,0.1); }
+        .testimonial-card .quote-icon {
+            position: absolute; top: 20px; left: 20px; font-size: 3rem;
+            color: var(--primary); opacity: 0.1; line-height: 1;
+        }
+
+        /* === نموذج الاتصال === */
+        .form-input {
+            width: 100%; padding: 14px 18px; border: 2px solid var(--border);
+            border-radius: 12px; font-family: inherit; font-size: 0.95rem;
+            background: #fff; color: var(--text); transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(11,122,107,0.1); }
+        .form-input.error { border-color: #ef4444; }
+        .error-msg { color: #ef4444; font-size: 0.8rem; margin-top: 4px; display: none; }
+        .form-input.error + .error-msg { display: block; }
+
+        /* === الضوء المنبثق === */
+        .lightbox {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.9);
+            display: none; align-items: center; justify-content: center; padding: 40px;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 85vh; border-radius: 8px; object-fit: contain; }
+        .lightbox-close {
+            position: absolute; top: 20px; left: 20px; width: 48px; height: 48px;
+            background: rgba(255,255,255,0.15); border: none; border-radius: 50%;
+            color: #fff; font-size: 24px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; transition: background 0.3s;
+        }
+        .lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+        /* === إشعار === */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--primary); color: #fff; padding: 16px 32px; border-radius: 12px;
+            font-weight: 500; z-index: 3000; box-shadow: 0 10px 40px rgba(11,122,107,0.3);
+            opacity: 0; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* === زر واتساب === */
+        .whatsapp-float {
+            position: fixed; bottom: 30px; left: 30px; z-index: 1500;
+            width: 60px; height: 60px; border-radius: 50%; background: #25D366;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 30px; box-shadow: 0 6px 25px rgba(37,211,102,0.4);
+            transition: all 0.3s ease; cursor: pointer; text-decoration: none;
+        }
+        .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 8px 35px rgba(37,211,102,0.5); }
+
+        /* === زر العودة للأعلى === */
+        .scroll-top {
+            position: fixed; bottom: 100px; left: 30px; z-index: 1500;
+            width: 48px; height: 48px; border-radius: 50%; background: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 22px; box-shadow: 0 4px 20px rgba(11,122,107,0.3);
+            transition: all 0.3s ease; cursor: pointer; opacity: 0; pointer-events: none;
+            border: none;
+        }
+        .scroll-top.visible { opacity: 1; pointer-events: all; }
+        .scroll-top:hover { transform: translateY(-3px); background: var(--primary-dark); }
+
+        /* === القائمة المتنقلة === */
+        .mobile-menu {
+            position: fixed; top: 0; right: -100%; width: 300px; height: 100vh;
+            background: #fff; z-index: 2000; box-shadow: -10px 0 40px rgba(0,0,0,0.1);
+            transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            padding: 80px 32px 32px;
+        }
+        .mobile-menu.open { right: 0; }
+        .mobile-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1999;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .mobile-overlay.open { opacity: 1; pointer-events: all; }
+
+        /* === العدادات === */
+        .stat-number { font-size: 3rem; font-weight: 700; color: var(--primary); line-height: 1; }
+
+        /* === أنيميشن === */
+        .reveal { opacity: 0; transform: translateY(40px); }
+        .reveal-right { opacity: 0; transform: translateX(40px); }
+        .reveal-left { opacity: 0; transform: translateX(-40px); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.4; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+
+        /* === التذييل === */
+        footer a { transition: color 0.3s; }
+        footer a:hover { color: var(--primary-light); }
+
+        @media (max-width: 768px) {
+            .stat-number { font-size: 2.2rem; }
+            .hero-window-svg { width: 260px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== شاشة البداية - نافذة UPVC ===== -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="upvc-window-container" id="upvcWindow">
+            <div class="window-outer-frame">
+                <div class="window-panel panel-right" id="panelRight">
+                    <div class="mullion-h"></div>
+                    <div class="mullion-v"></div>
+                    <div class="window-handle"></div>
+                </div>
+                <div class="window-panel panel-left" id="panelLeft">
+                    <div class="mullion-h"></div>
+                    <div class="mullion-v"></div>
+                    <div class="window-handle"></div>
+                </div>
+            </div>
+            <div class="intro-text">
+                <h1 id="introTitle">شاتر ستار</h1>
+                <p id="introSub">نوافذ وأبواب UPVC</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== شريط التنقل ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-18">
+                <a href="#hero" class="flex items-center gap-3">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect x="2" y="2" width="36" height="36" rx="6" stroke="#0B7A6B" stroke-width="3" fill="#E6F5F2"/>
+                        <line x1="20" y1="2" x2="20" y2="38" stroke="#0B7A6B" stroke-width="2"/>
+                        <line x1="2" y1="20" x2="38" y2="20" stroke="#0B7A6B" stroke-width="2"/>
+                        <circle cx="20" cy="20" r="4" fill="#D4A017"/>
+                    </svg>
+                    <span class="text-xl font-bold text-primary">شاتر ستار</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#hero" class="nav-link active">الرئيسية</a>
+                    <a href="#about" class="nav-link">من نحن</a>
+                    <a href="#products" class="nav-link">المنتجات</a>
+                    <a href="#features" class="nav-link">المميزات</a>
+                    <a href="#gallery" class="nav-link">المعرض</a>
+                    <a href="#contact" class="nav-link">اتصل بنا</a>
+                </div>
+                <a href="#contact" class="hidden md:inline-flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-full font-medium text-sm hover:bg-primary-dark transition-colors">
+                    <i class="ri-phone-fill"></i> احصل على عرض سعر
+                </a>
+                <button class="md:hidden text-2xl text-dark" id="menuToggle" aria-label="فتح القائمة">
+                    <i class="ri-menu-3-line"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- القائمة المتنقلة -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="absolute top-5 left-5 text-2xl text-dark" id="menuClose" aria-label="إغلاق القائمة">
+            <i class="ri-close-line"></i>
+        </button>
+        <div class="flex flex-col gap-6">
+            <a href="#hero" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">الرئيسية</a>
+            <a href="#about" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">من نحن</a>
+            <a href="#products" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">المنتجات</a>
+            <a href="#features" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">المميزات</a>
+            <a href="#gallery" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">المعرض</a>
+            <a href="#contact" class="text-lg font-medium text-dark hover:text-primary transition-colors mobile-link">اتصل بنا</a>
+            <a href="#contact" class="mt-4 flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-medium hover:bg-primary-dark transition-colors mobile-link">
+                <i class="ri-phone-fill"></i> احصل على عرض سعر
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== قسم البطل ===== -->
+    <section class="hero-section" id="hero">
+        <div class="svg-pattern-bg"></div>
+
+        <!-- زخرفة SVG زاوية علوية -->
+        <svg class="svg-corner-decoration" style="top:80px;right:0;" viewBox="0 0 120 120" fill="none">
+            <path d="M120 0 L120 120 Q60 120 0 60 Q0 0 120 0Z" fill="#0B7A6B"/>
+            <circle cx="90" cy="30" r="8" fill="none" stroke="#fff" stroke-width="2" opacity="0.3"/>
+            <circle cx="60" cy="60" r="12" fill="none" stroke="#fff" stroke-width="2" opacity="0.2"/>
+            <path d="M30 90 Q60 60 90 30" stroke="#fff" stroke-width="1.5" opacity="0.2" fill="none"/>
+        </svg>
+
+        <!-- زخرفة SVG زاوية سفلية -->
+        <svg class="svg-corner-decoration" style="bottom:0;left:0;transform:scaleX(-1) scaleY(-1);" viewBox="0 0 120 120" fill="none">
+            <path d="M120 0 L120 120 Q60 120 0 60 Q0 0 120 0Z" fill="#0B7A6B"/>
+            <circle cx="90" cy="30" r="8" fill="none" stroke="#fff" stroke-width="2" opacity="0.3"/>
+            <path d="M30 90 Q60 60 90 30" stroke="#fff" stroke-width="1.5" opacity="0.2" fill="none"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+                <div class="order-2 lg:order-1">
+                    <div class="reveal">
+                        <span class="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+                            <i class="ri-star-fill text-accent"></i> الرائد في مجال نوافذ UPVC
+                        </span>
+                    </div>
+                    <h1 class="reveal text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                        نوافذ وأبواب
+                        <span class="text-primary block">UPVC</span>
+                        <span class="text-accent text-3xl sm:text-4xl lg:text-5xl">بجودة ألمانية</span>
+                    </h1>
+                    <p class="reveal text-muted text-lg leading-relaxed mb-8 max-w-lg">
+                        نقدم لكم أفضل حلول النوافذ والأبواب من مادة UPVC بعزل حراري وصوتي فائق، بتصاميم عصرية تناسب جميع الأذواق
+                    </p>
+                    <div class="reveal flex flex-wrap gap-4 mb-12">
+                        <a href="#products" class="inline-flex items-center gap-2 bg-primary text-white px-8 py-3.5 rounded-full font-semibold hover:bg-primary-dark transition-all hover:shadow-lg hover:shadow-primary/25">
+                            تصفح منتجاتنا <i class="ri-arrow-left-line"></i>
+                        </a>
+                        <a href="#contact" class="inline-flex items-center gap-2 border-2 border-primary text-primary px-8 py-3.5 rounded-full font-semibold hover:bg-primary hover:text-white transition-all">
+                            <i class="ri-phone-fill"></i> تواصل معنا
+                        </a>
+                    </div>
+                    <!-- إحصائيات -->
+                    <div class="reveal grid grid-cols-3 gap-6">
+                        <div>
+                            <div class="stat-number" data-target="15">0</div>
+                            <div class="text-sm text-muted mt-1">سنة خبرة</div>
+                        </div>
+                        <div>
+                            <div class="stat-number" data-target="5000">0</div>
+                            <div class="text-sm text-muted mt-1">مشروع منجز</div>
+                        </div>
+                        <div>
+                            <div class="stat-number" data-target="300">0</div>
+                            <div class="text-sm text-muted mt-1">عميل سعيد</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2 flex justify-center">
+                    <div class="float-anim hero-window-svg reveal-scale">
+                        <svg width="380" height="440" viewBox="0 0 380 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- الإطار الخارجي -->
+                            <rect x="10" y="10" width="360" height="420" rx="12" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="3"/>
+                            <rect x="20" y="20" width="340" height="400" rx="8" fill="#FAFAFA" stroke="#E8E8E8" stroke-width="2"/>
+                            <!-- الزجاج الأيمن -->
+                            <rect x="30" y="30" width="155" height="175" rx="4" fill="url(#glassGrad)" stroke="#D8D8D8" stroke-width="1.5"/>
+                            <rect x="30" y="215" width="155" height="195" rx="4" fill="url(#glassGrad2)" stroke="#D8D8D8" stroke-width="1.5"/>
+                            <!-- الزجاج الأيسر -->
+                            <rect x="195" y="30" width="155" height="175" rx="4" fill="url(#glassGrad)" stroke="#D8D8D8" stroke-width="1.5"/>
+                            <rect x="195" y="215" width="155" height="195" rx="4" fill="url(#glassGrad2)" stroke="#D8D8D8" stroke-width="1.5"/>
+                            <!-- الفواصل -->
+                            <line x1="190" y1="25" x2="190" y2="415" stroke="#E8E8E8" stroke-width="6"/>
+                            <line x1="25" y1="210" x2="355" y2="210" stroke="#E8E8E8" stroke-width="6"/>
+                            <!-- الانعكاسات -->
+                            <path d="M40 40 L80 40 L40 120 Z" fill="white" opacity="0.25"/>
+                            <path d="M205 40 L240 40 L205 110 Z" fill="white" opacity="0.2"/>
+                            <path d="M40 225 L70 225 L40 290 Z" fill="white" opacity="0.15"/>
+                            <path d="M205 225 L235 225 L205 280 Z" fill="white" opacity="0.15"/>
+                            <!-- المقابض -->
+                            <rect x="168" y="140" width="8" height="35" rx="3" fill="url(#handleGrad)"/>
+                            <rect x="204" y="140" width="8" height="35" rx="3" fill="url(#handleGrad)"/>
+                            <rect x="168" y="310" width="8" height="35" rx="3" fill="url(#handleGrad)"/>
+                            <rect x="204" y="310" width="8" height="35" rx="3" fill="url(#handleGrad)"/>
+                            <!-- ظل -->
+                            <ellipse cx="190" cy="435" rx="160" ry="8" fill="#0B7A6B" opacity="0.08"/>
+                            <!-- التدرجات -->
+                            <defs>
+                                <linearGradient id="glassGrad" x1="30" y1="30" x2="185" y2="205" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#D4EDF7" stop-opacity="0.5"/>
+                                    <stop offset="50%" stop-color="#E8F4F8" stop-opacity="0.3"/>
+                                    <stop offset="100%" stop-color="#C8E6F0" stop-opacity="0.4"/>
+                                </linearGradient>
+                                <linearGradient id="glassGrad2" x1="30" y1="215" x2="185" y2="410" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#D0EBF5" stop-opacity="0.4"/>
+                                    <stop offset="100%" stop-color="#BDE0EE" stop-opacity="0.35"/>
+                                </linearGradient>
+                                <linearGradient id="handleGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#D0D0D0"/>
+                                    <stop offset="50%" stop-color="#B0B0B0"/>
+                                    <stop offset="100%" stop-color="#C5C5C5"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- فاصل SVG مزخرف -->
+        <div class="section-divider absolute bottom-0 left-0 right-0">
+            <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+                <path d="M0,60 L0,30 Q360,0 720,30 Q1080,60 1440,30 L1440,60 Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ===== قسم من نحن ===== -->
+    <section class="py-24 bg-white relative overflow-hidden" id="about">
+        <div class="svg-pattern-bg"></div>
+        <!-- زخرفة -->
+        <svg class="svg-corner-decoration" style="top:20px;left:20px;" viewBox="0 0 100 100" fill="none">
+            <rect x="0" y="0" width="100" height="100" rx="8" stroke="#0B7A6B" stroke-width="2" opacity="0.15"/>
+            <rect x="15" y="15" width="70" height="70" rx="4" stroke="#0B7A6B" stroke-width="1.5" opacity="0.1"/>
+            <line x1="50" y1="15" x2="50" y2="85" stroke="#0B7A6B" stroke-width="1" opacity="0.1"/>
+            <line x1="15" y1="50" x2="85" y2="50" stroke="#0B7A6B" stroke-width="1" opacity="0.1"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal-right">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/upvc-factory/600/450.jpg" alt="مصنع شاتر ستار" class="rounded-2xl shadow-xl w-full h-[400px] object-cover">
+                        <div class="absolute -bottom-6 -left-6 bg-primary text-white p-6 rounded-2xl shadow-lg">
+                            <div class="text-3xl font-bold">+15</div>
+                            <div class="text-sm opacity-80">سنة في السوق</div>
+                        </div>
+                        <!-- زخرفة صغيرة -->
+                        <svg class="absolute -top-4 -right-4 w-20 h-20 opacity-20" viewBox="0 0 80 80" fill="none">
+                            <circle cx="40" cy="40" r="35" stroke="#D4A017" stroke-width="3" fill="none"/>
+                            <circle cx="40" cy="40" r="20" stroke="#D4A017" stroke-width="2" fill="none"/>
+                            <circle cx="40" cy="40" r="6" fill="#D4A017"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="reveal-left">
+                    <span class="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full text-sm font-medium mb-4">
+                        <i class="ri-information-line"></i> تعرف علينا
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-bold mb-6 leading-tight">
+                        شاتر ستار.. <span class="text-primary">ثقة لعقود</span>
+                    </h2>
+                    <p class="text-muted leading-relaxed mb-6">
+                        تأسست شركة شاتر ستار منذ أكثر من 15 عاماً لتكون من أوائل الشركات المتخصصة في صناعة وتركيب النوافذ والأبواب من مادة UPVC في المنطقة. نحن نجمع بين الخبرة الألمانية والتقنية الحديثة لنقدم منتجات بجودة لا مثيل لها.
+                    </p>
+                    <p class="text-muted leading-relaxed mb-8">
+                        نستخدم أحدث الخطوط الإنتاجية الألمانية مع مواد خام عالية الجودة، ونوفر ضماناً شاملاً على جميع منتجاتنا مع خدمة ما بعد البيع المتميزة.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3 p-3 bg-light rounded-xl">
+                            <i class="ri-check-double-line text-primary text-xl"></i>
+                            <span class="text-sm font-medium">مواد ألمانية أصليّة</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-light rounded-xl">
+                            <i class="ri-check-double-line text-primary text-xl"></i>
+                            <span class="text-sm font-medium">فنيون معتمدون</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-light rounded-xl">
+                            <i class="ri-check-double-line text-primary text-xl"></i>
+                            <span class="text-sm font-medium">ضمان شامل 10 سنوات</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-light rounded-xl">
+                            <i class="ri-check-double-line text-primary text-xl"></i>
+                            <span class="text-sm font-medium">تركيب احترافي سريع</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم المنتجات ===== -->
+    <section class="py-24 bg-light relative" id="products">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <i class="ri-layout-grid-line"></i> منتجاتنا
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">تشكيلة واسعة من <span class="text-primary">النوافذ والأبواب</span></h2>
+                <p class="text-muted max-w-2xl mx-auto">نوفر مجموعة متنوعة من المنتجات لتلبية جميع احتياجاتكم المعمارية بتصاميم عصرية وجودة فائقة</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- منتج 1 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/sliding-window/500/350.jpg" alt="نوافذ منزلقة">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-arrow-left-right-line"></i>
+                            <span class="text-sm font-medium">نوافذ</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">نوافذ منزلقة</h3>
+                        <p class="text-muted text-sm leading-relaxed">نوافذ منزلقة بسلاسة فائقة، مثالية للمساحات المحدودة مع عزل حراري ممتاز</p>
+                    </div>
+                </div>
+                <!-- منتج 2 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/casement-win/500/350.jpg" alt="نوافذ مفصلية">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-door-open-line"></i>
+                            <span class="text-sm font-medium">نوافذ</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">نوافذ مفصلية</h3>
+                        <p class="text-muted text-sm leading-relaxed">نوافذ تفتح للداخل أو الخارج بإحكام تام مع تهوية مثالية وعزل صوتي فائق</p>
+                    </div>
+                </div>
+                <!-- منتج 3 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/sliding-door2/500/350.jpg" alt="أبواب منزلقة">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-door-line"></i>
+                            <span class="text-sm font-medium">أبواب</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">أبواب منزلقة</h3>
+                        <p class="text-muted text-sm leading-relaxed">أبواب منزلقة بتصاميم أنيقة تربط بين الداخل والخارج بمساحات واسعة من الزجاج</p>
+                    </div>
+                </div>
+                <!-- منتج 4 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/tilt-door/500/350.jpg" alt="أبواب مفصلية">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-door-open-line"></i>
+                            <span class="text-sm font-medium">أبواب</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">أبواب مفصلية</h3>
+                        <p class="text-muted text-sm leading-relaxed">أبواب دخول قوية ومتينة بأمان عالي وتصميم يعكس ذوقكم الرفيع</p>
+                    </div>
+                </div>
+                <!-- منتج 5 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/glass-facade/500/350.jpg" alt="واجهات زجاجية">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-building-2-line"></i>
+                            <span class="text-sm font-medium">واجهات</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">واجهات زجاجية</h3>
+                        <p class="text-muted text-sm leading-relaxed">واجهات زجاجية كاملة للمباني التجارية والسكنية بمظهر معماري جذاب</p>
+                    </div>
+                </div>
+                <!-- منتج 6 -->
+                <div class="product-card reveal">
+                    <div class="card-img">
+                        <img src="https://picsum.photos/seed/fixed-window3/500/350.jpg" alt="نوافذ ثابتة">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 text-accent mb-2">
+                            <i class="ri-window-line"></i>
+                            <span class="text-sm font-medium">نوافذ</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">نوافذ ثابتة</h3>
+                        <p class="text-muted text-sm leading-relaxed">نوافذ ثابتة لإدخال الإضاءة الطبيعية مع أقصى درجات العزل الحراري</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم المميزات ===== -->
+    <section class="py-24 bg-white relative overflow-hidden" id="features">
+        <div class="svg-pattern-bg"></div>
+        <!-- زخرفة SVG دائرية كبيرة -->
+        <svg class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.03] pointer-events-none" viewBox="0 0 600 600" fill="none">
+            <circle cx="300" cy="300" r="280" stroke="#0B7A6B" stroke-width="2"/>
+            <circle cx="300" cy="300" r="220" stroke="#0B7A6B" stroke-width="1.5"/>
+            <circle cx="300" cy="300" r="160" stroke="#0B7A6B" stroke-width="1"/>
+            <circle cx="300" cy="300" r="100" stroke="#0B7A6B" stroke-width="0.8"/>
+            <line x1="300" y1="20" x2="300" y2="580" stroke="#0B7A6B" stroke-width="0.5"/>
+            <line x1="20" y1="300" x2="580" y2="300" stroke="#0B7A6B" stroke-width="0.5"/>
+            <line x1="102" y1="102" x2="498" y2="498" stroke="#0B7A6B" stroke-width="0.5"/>
+            <line x1="498" y1="102" x2="102" y2="498" stroke="#0B7A6B" stroke-width="0.5"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 reveal">
+                <span class="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <i class="ri-shield-check-line"></i> لماذا UPVC
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">مميزات <span class="text-primary">نوافذ UPVC</span></h2>
+                <p class="text-muted max-w-2xl mx-auto">مادة UPVC تقدم مجموعة من المميزات التي تجعلها الخيار الأمثل لنوافذ وأبواب منزلك</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-temp-hot-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">عزل حراري فائق</h3>
+                    <p class="text-muted text-sm leading-relaxed">يقلل استهلاك الطاقة للتدفئة والتبريد بنسبة تصل إلى 70%</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-volume-mute-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">عزل صوتي ممتاز</h3>
+                    <p class="text-muted text-sm leading-relaxed">يمنع دخول الضوضاء الخارجية بنسبة تصل إلى 45 ديسيبل</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-shield-check-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">مقاومة الماء والرطوبة</h3>
+                    <p class="text-muted text-sm leading-relaxed">لا يتأثر بالماء أو الرطوبة ولا يصدأ ولا يتآكل مع الوقت</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-infinity-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">متانة طويلة الأمد</h3>
+                    <p class="text-muted text-sm leading-relaxed">عمر افتراضي يزيد عن 40 سنة دون فقدان أي من خصائصه</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-brush-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">صيانة منخفضة</h3>
+                    <p class="text-muted text-sm leading-relaxed">لا يحتاج طلاء أو صيانة دورية، يكفي مسحه بقطعة قماش</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="ri-palette-line"></i></div>
+                    <h3 class="text-lg font-bold mb-2">ألوان وتشطيبات متعددة</h3>
+                    <p class="text-muted text-sm leading-relaxed">تشكيلة واسعة من الألوان تشمل تقليد الخشب بجودة عالية</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== فاصل مزخرف ===== -->
+    <div class="bg-light py-4 overflow-hidden">
+        <svg class="w-full h-8 opacity-10" viewBox="0 0 1440 32" preserveAspectRatio="none">
+            <path d="M0 16 Q180 0 360 16 Q540 32 720 16 Q900 0 1080 16 Q1260 32 1440 16" stroke="#0B7A6B" stroke-width="2" fill="none"/>
+            <path d="M0 16 Q180 32 360 16 Q540 0 720 16 Q900 32 1080 16 Q1260 0 1440 16" stroke="#D4A017" stroke-width="1.5" fill="none"/>
+        </svg>
+    </div>
+
+    <!-- ===== قسم المعرض ===== -->
+    <section class="py-24 bg-white relative" id="gallery">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 reveal">
+                <span class="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <i class="ri-gallery-line"></i> معرض الأعمال
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">من أعمالنا <span class="text-primary">المميزة</span></h2>
+                <p class="text-muted max-w-2xl mx-auto">اطلع على مجموعة من المشاريع التي نفذناها باحترافية عالية</p>
+            </div>
+
+            <!-- فلاتر المعرض -->
+            <div class="flex flex-wrap justify-center gap-3 mb-10 reveal">
+                <button class="gallery-filter-btn active" data-filter="all">الكل</button>
+                <button class="gallery-filter-btn" data-filter="windows">نوافذ</button>
+                <button class="gallery-filter-btn" data-filter="doors">أبواب</button>
+                <button class="gallery-filter-btn" data-filter="facades">واجهات</button>
+                <button class="gallery-filter-btn" data-filter="balcony">شرفات</button>
+            </div>
+
+            <!-- شبكة المعرض -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">
+                <div class="gallery-item reveal-scale" data-category="windows">
+                    <img src="https://picsum.photos/seed/gal-win1/600/450.jpg" alt="نوافذ منزلقة">
+                    <div class="overlay"><span class="text-white font-medium">نوافذ منزلقة - فيلا الرياض</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="doors">
+                    <img src="https://picsum.photos/seed/gal-door1/600/450.jpg" alt="باب مدخل">
+                    <div class="overlay"><span class="text-white font-medium">باب مدخل - مبنى تجاري</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="facades">
+                    <img src="https://picsum.photos/seed/gal-fac1/600/450.jpg" alt="واجهة زجاجية">
+                    <div class="overlay"><span class="text-white font-medium">واجهة زجاجية - برج إداري</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="balcony">
+                    <img src="https://picsum.photos/seed/gal-bal1/600/450.jpg" alt="شرفة زجاجية">
+                    <div class="overlay"><span class="text-white font-medium">شرفة زجاجية - شقة فاخرة</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="windows">
+                    <img src="https://picsum.photos/seed/gal-win2/600/450.jpg" alt="نوافذ مفصلية">
+                    <div class="overlay"><span class="text-white font-medium">نوافذ مفصلية - قصر خاص</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="doors">
+                    <img src="https://picsum.photos/seed/gal-door2/600/450.jpg" alt="أبواب حوض السباحة">
+                    <div class="overlay"><span class="text-white font-medium">أبواب حوض سباحة - فيلا جدة</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="windows">
+                    <img src="https://picsum.photos/seed/gal-win3/600/450.jpg" alt="نوافذ ثابتة">
+                    <div class="overlay"><span class="text-white font-medium">نوافذ ثابتة - مستشفى</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="facades">
+                    <img src="https://picsum.photos/seed/gal-fac2/600/450.jpg" alt="واجهة سكنية">
+                    <div class="overlay"><span class="text-white font-medium">واجهة سكنية - مجمع سكني</span></div>
+                </div>
+                <div class="gallery-item reveal-scale" data-category="balcony">
+                    <img src="https://picsum.photos/seed/gal-bal2/600/450.jpg" alt="إغلاق شرفة">
+                    <div class="overlay"><span class="text-white font-medium">إغلاق شرفة - عمارة سكنية</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم الشهادات ===== -->
+    <section class="py-24 bg-light relative overflow-hidden" id="testimonials">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 reveal">
+                <span class="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <i class="ri-chat-smile-3-line"></i> آراء العملاء
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">ماذا يقول <span class="text-primary">عملاؤنا</span></h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="testimonial-card reveal">
+                    <div class="quote-icon">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                    </div>
+                    <p class="text-muted leading-relaxed mb-6">تعاملنا مع شاتر ستار لتجهيز فيلتنا بالكامل وكانت النتيجة مبهرة. الجودة ممتازة والتركيب احترافي جداً.</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">م</div>
+                        <div>
+                            <div class="font-bold">محمد الأحمد</div>
+                            <div class="text-sm text-muted">صاحب فيلا - الرياض</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="quote-icon">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                    </div>
+                    <p class="text-muted leading-relaxed mb-6">بعد تركيب نوافذ UPVC لاحظت فرقاً كبيراً في عزل الحرارة والصوت. أنصح الجميع بالتعامل معهم.</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-lg">س</div>
+                        <div>
+                            <div class="font-bold">سارة العتيبي</div>
+                            <div class="text-sm text-muted">مهندسة معمارية - جدة</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="quote-icon">"</div>
+                    <div class="flex gap-1 mb-4">
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-fill text-accent"></i>
+                        <i class="ri-star-half-fill text-accent"></i>
+                    </div>
+                    <p class="text-muted leading-relaxed mb-6">خدمة ما بعد البيع ممتازة والضمان حقيقي. مرت سنتان والنوافذ كأنها جديدة تماماً.</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">خ</div>
+                        <div>
+                            <div class="font-bold">خالد المالكي</div>
+                            <div class="text-sm text-muted">مدير شركة - الدمام</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== قسم اتصل بنا ===== -->
+    <section class="py-24 bg-white relative overflow-hidden" id="contact">
+        <div class="svg-pattern-bg"></div>
+        <!-- زخرفة SVG -->
+        <svg class="absolute top-10 right-10 w-32 h-32 opacity-[0.05]" viewBox="0 0 120 120" fill="none">
+            <path d="M60 10 L110 35 L110 85 L60 110 L10 85 L10 35 Z" stroke="#0B7A6B" stroke-width="2" fill="none"/>
+            <path d="M60 25 L95 42 L95 78 L60 95 L25 78 L25 42 Z" stroke="#0B7A6B" stroke-width="1.5" fill="none"/>
+            <path d="M60 40 L80 50 L80 70 L60 80 L40 70 L40 50 Z" stroke="#D4A017" stroke-width="1.5" fill="none"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 reveal">
+                <span class="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4">
+                    <i class="ri-customer-service-2-line"></i> تواصل معنا
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">نحن هنا <span class="text-primary">لمساعدتكم</span></h2>
+                <p class="text-muted max-w-2xl mx-auto">تواصلوا معنا للحصول على استشارة مجانية أو عرض سعر مخصص لمشروعكم</p>
+            </div>
+
+            <div class="grid lg:grid-cols-5 gap-10">
+                <!-- معلومات الاتصال -->
+                <div class="lg:col-span-2 space-y-6 reveal-right">
+                    <div class="flex items-start gap-4 p-5 bg-light rounded-2xl">
+                        <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary text-xl flex-shrink-0">
+                            <i class="ri-map-pin-2-fill"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1">العنوان</h4>
+                            <p class="text-muted text-sm">الرياض، حي العليا، شارع التحلية، مبنى شاتر ستار</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 bg-light rounded-2xl">
+                        <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary text-xl flex-shrink-0">
+                            <i class="ri-phone-fill"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1">الهاتف</h4>
+                            <p class="text-muted text-sm" dir="ltr">+966 11 234 5678</p>
+                            <p class="text-muted text-sm" dir="ltr">+966 50 123 4567</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 bg-light rounded-2xl">
+                        <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary text-xl flex-shrink-0">
+                            <i class="ri-mail-fill"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1">البريد الإلكتروني</h4>
+                            <p class="text-muted text-sm">info@shutterstar.sa</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 bg-light rounded-2xl">
+                        <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary text-xl flex-shrink-0">
+                            <i class="ri-time-fill"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1">ساعات العمل</h4>
+                            <p class="text-muted text-sm">السبت - الخميس: 8 صباحاً - 8 مساءً</p>
+                            <p class="text-muted text-sm">الجمعة: مغلق</p>
+                        </div>
+                    </div>
+                    <!-- وسائل التواصل -->
+                    <div class="flex gap-3 pt-2">
+                        <a href="#" class="w-11 h-11 rounded-xl bg-light flex items-center justify-center text-muted hover:bg-primary hover:text-white transition-all" aria-label="تويتر">
+                            <i class="ri-twitter-x-fill"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 rounded-xl bg-light flex items-center justify-center text-muted hover:bg-primary hover:text-white transition-all" aria-label="انستغرام">
+                            <i class="ri-instagram-fill"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 rounded-xl bg-light flex items-center justify-center text-muted hover:bg-primary hover:text-white transition-all" aria-label="سناب شات">
+                            <i class="ri-snapchat-fill"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 rounded-xl bg-light flex items-center justify-center text-muted hover:bg-primary hover:text-white transition-all" aria-label="يوتيوب">
+                            <i class="ri-youtube-fill"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- نموذج الاتصال -->
+                <div class="lg:col-span-3 reveal-left">
+                    <form class="bg-light rounded-2xl p-8" id="contactForm" novalidate>
+                        <div class="grid sm:grid-cols-2 gap-5 mb-5">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">الاسم الكامل <span class="text-red-500">*</span></label>
+                                <input type="text" class="form-input" id="nameInput" placeholder="أدخل اسمك الكامل" required>
+                                <div class="error-msg">يرجى إدخال الاسم</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">رقم الجوال <span class="text-red-500">*</span></label>
+                                <input type="tel" class="form-input" id="phoneInput" placeholder="05XXXXXXXX" required dir="ltr">
+                                <div class="error-msg">يرجى إدخال رقم جوال صحيح</div>
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-5 mb-5">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">البريد الإلكتروني</label>
+                                <input type="email" class="form-input" id="emailInput" placeholder="example@email.com" dir="ltr">
+                                <div class="error-msg">يرجى إدخال بريد إلكتروني صحيح</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">نوع الخدمة</label>
+                                <select class="form-input" id="serviceSelect">
+                                    <option value="">اختر الخدمة المطلوبة</option>
+                                    <option value="windows">نوافذ UPVC</option>
+                                    <option value="doors">أبواب UPVC</option>
+                                    <option value="facades">واجهات زجاجية</option>
+                                    <option value="balcony">إغلاق شرفات</option>
+                                    <option value="maintenance">صيانة</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">تفاصيل الطلب <span class="text-red-500">*</span></label>
+                            <textarea class="form-input" id="messageInput" rows="5" placeholder="اكتب تفاصيل طلبك هنا..." required></textarea>
+                            <div class="error-msg">يرجى إدخال تفاصيل الطلب</div>
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white px-10 py-3.5 rounded-full font-semibold hover:bg-primary-dark transition-all hover:shadow-lg hover:shadow-primary/25">
+                            <i class="ri-send-plane-fill"></i> إرسال الطلب
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== التذييل ===== -->
+    <footer class="bg-dark text-white relative overflow-hidden">
+        <!-- زخرفة SVG -->
+        <svg class="absolute top-0 left-0 right-0" viewBox="0 0 1440 40" preserveAspectRatio="none">
+            <path d="M0,40 L0,20 Q360,0 720,20 Q1080,40 1440,20 L1440,40 Z" fill="#1E293B"/>
+        </svg>
+        <div class="svg-pattern-bg" style="opacity:0.02;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8 relative">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <!-- عن الشركة -->
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                            <rect x="2" y="2" width="36" height="36" rx="6" stroke="#0B7A6B" stroke-width="3" fill="#0B7A6B" fill-opacity="0.15"/>
+                            <line x1="20" y1="2" x2="20" y2="38" stroke="#0B7A6B" stroke-width="2"/>
+                            <line x1="2" y1="20" x2="38" y2="20" stroke="#0B7A6B" stroke-width="2"/>
+                            <circle cx="20" cy="20" r="4" fill="#D4A017"/>
+                        </svg>
+                        <span class="text-lg font-bold">شاتر ستار</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">الشركة الرائدة في صناعة وتركيب النوافذ والأبواب من مادة UPVC بجودة ألمانية وضمان شامل.</p>
+                </div>
+                <!-- روابط سريعة -->
+                <div>
+                    <h4 class="font-bold mb-5 text-lg">روابط سريعة</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#hero" class="text-gray-400 text-sm hover:text-primary-light">الرئيسية</a></li>
+                        <li><a href="#about" class="text-gray-400 text-sm hover:text-primary-light">من نحن</a></li>
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">المنتجات</a></li>
+                        <li><a href="#gallery" class="text-gray-400 text-sm hover:text-primary-light">المعرض</a></li>
+                        <li><a href="#contact" class="text-gray-400 text-sm hover:text-primary-light">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <!-- منتجاتنا -->
+                <div>
+                    <h4 class="font-bold mb-5 text-lg">منتجاتنا</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">نوافذ منزلقة</a></li>
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">نوافذ مفصلية</a></li>
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">أبواب منزلقة</a></li>
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">أبواب مفصلية</a></li>
+                        <li><a href="#products" class="text-gray-400 text-sm hover:text-primary-light">واجهات زجاجية</a></li>
+                    </ul>
+                </div>
+                <!-- النشرة البريدية -->
+                <div>
+                    <h4 class="font-bold mb-5 text-lg">النشرة البريدية</h4>
+                    <p class="text-gray-400 text-sm mb-4">اشترك ليصلك كل جديد عن عروضنا ومنتجاتنا</p>
+                    <form class="flex gap-2" id="newsletterForm">
+                        <input type="email" placeholder="بريدك الإلكتروني" class="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/10 text-white text-sm placeholder-gray-500 outline-none focus:border-primary transition-colors" dir="ltr" required>
+                        <button type="submit" class="px-4 py-2.5 bg-primary rounded-xl hover:bg-primary-light transition-colors" aria-label="اشتراك">
+                            <i class="ri-send-plane-fill"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-gray-500 text-sm">جميع الحقوق محفوظة لشركة شاتر ستار &copy; 2024</p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-500 hover:text-primary-light transition-colors" aria-label="تويتر"><i class="ri-twitter-x-fill"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-primary-light transition-colors" aria-label="انستغرام"><i class="ri-instagram-fill"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-primary-light transition-colors" aria-label="سناب شات"><i class="ri-snapchat-fill"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-primary-light transition-colors" aria-label="يوتيوب"><i class="ri-youtube-fill"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-primary-light transition-colors" aria-label="تيك توك"><i class="ri-tiktok-fill"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== الضوء المنبثق ===== -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose" aria-label="إغلاق"><i class="ri-close-line"></i></button>
+        <img src="" alt="صورة مكبرة" id="lightboxImg">
+    </div>
+
+    <!-- ===== إشعار ===== -->
+    <div class="toast" id="toast">
+        <i class="ri-check-line text-xl"></i>
+        <span id="toastMsg">تم إرسال طلبكم بنجاح!</span>
+    </div>
+
+    <!-- ===== زر واتساب ===== -->
+    <a href="https://wa.me/966501234567" target="_blank" class="whatsapp-float" aria-label="تواصل عبر واتساب">
+        <i class="ri-whatsapp-fill"></i>
+    </a>
+
+    <!-- ===== زر العودة للأعلى ===== -->
+    <button class="scroll-top" id="scrollTopBtn" aria-label="العودة للأعلى">
+        <i class="ri-arrow-up-s-line"></i>
+    </button>
+
+    <script>
+        // ===== تسجيل GSAP ScrollTrigger =====
+        gsap.registerPlugin(ScrollTrigger);
+
+        // ===== أنيميشن شاشة البداية =====
+        const introTl = gsap.timeline({
+            onComplete: () => {
+                document.getElementById('introOverlay').style.display = 'none';
+                startSiteAnimations();
+            }
+        });
+
+        // نص يظهر عند فتح النافذة
+        introTl
+            .to('#panelRight', {
+                x: '-110%', duration: 1.3, ease: 'power3.inOut', delay: 0.6
+            })
+            .to('#panelLeft', {
+                x: '110%', duration: 1.3, ease: 'power3.inOut'
+            }, '<')
+            .to('#introTitle', {
+                opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.5)'
+            }, '-=0.5')
+            .to('#introSub', {
+                opacity: 1, y: 0, duration: 0.6, ease: 'power2.out'
+            }, '-=0.4')
+            .to('#introOverlay', {
+                opacity: 0, y: -30, duration: 0.8, ease: 'power2.inOut', delay: 1.2
+            });
+
+        // ===== أنيميشن الموقع بعد البداية =====
+        function startSiteAnimations() {
+            // أنيميشن الظهور للعناصر
+            gsap.utils.toArray('.reveal').forEach((el, i) => {
+                gsap.to(el, {
+                    opacity: 1, y: 0, duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.utils.toArray('.reveal-right').forEach(el => {
+                gsap.to(el, {
+                    opacity: 1, x: 0, duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.utils.toArray('.reveal-left').forEach(el => {
+                gsap.to(el, {
+                    opacity: 1, x: 0, duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+            gsap.utils.toArray('.reveal-scale').forEach(el => {
+                gsap.to(el, {
+                    opacity: 1, scale: 1, duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // أنيميشن العدادات
+            document.querySelectorAll('.stat-number').forEach(counter => {
+                const target = parseInt(counter.dataset.target);
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: 'top 90%',
+                    once: true,
+                    onEnter: () => {
+                        gsap.to(counter, {
+                            innerText: target,
+                            duration: 2,
+                            ease: 'power2.out',
+                            snap: { innerText: 1 },
+                            onUpdate: function() {
+                                counter.textContent = Math.floor(parseFloat(counter.textContent)).toLocaleString('ar-SA') + '+';
+                            }
+                        });
+                    }
+                });
+            });
+        }
+
+        // ===== شريط التنقل عند التمرير =====
+        const navbar = document.getElementById('navbar');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 80) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            if (window.scrollY > 500) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        // ===== زر العودة للأعلى =====
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ===== القائمة المتنقلة =====
+        const menuToggle = document.getElementById('menuToggle');
+        const menuClose = document.getElementById('menuClose');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            mobileOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenu() {
+            mobileMenu.classList.remove('open');
+            mobileOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        menuToggle.addEventListener('click', openMenu);
+        menuClose.addEventListener('click', closeMenu);
+        mobileOverlay.addEventListener('click', closeMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+        // ===== تحديث الرابط النشط في التنقل =====
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 120;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // ===== فلاتر المعرض =====
+        const filterBtns = document.querySelectorAll('.gallery-filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // تحديث الزر النشط
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.dataset.filter;
+
+                galleryItems.forEach(item => {
+                    if (filter === 'all' || item.dataset.category === filter) {
+                        item.classList.remove('hidden');
+                        gsap.fromTo(item, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' });
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // ===== الضوء المنبثق =====
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxClose = document.getElementById('lightboxClose');
+
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const imgSrc = item.querySelector('img').src;
+                lightboxImg.src = imgSrc;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== نموذج الاتصال =====
+        const contactForm = document.getElementById('contactForm');
+        const nameInput = document.getElementById('nameInput');
+        const phoneInput = document.getElementById('phoneInput');
+        const emailInput = document.getElementById('emailInput');
+        const messageInput = document.getElementById('messageInput');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let isValid = true;
+
+            // التحقق من الاسم
+            if (nameInput.value.trim().length < 3) {
+                nameInput.classList.add('error');
+                isValid = false;
+            } else {
+                nameInput.classList.remove('error');
+            }
+
+            // التحقق من رقم الجوال
+            const phoneRegex = /^05\d{8}$/;
+            if (!phoneRegex.test(phoneInput.value.trim())) {
+                phoneInput.classList.add('error');
+                isValid = false;
+            } else {
+                phoneInput.classList.remove('error');
+            }
+
+            // التحقق من البريد الإلكتروني (اختياري)
+            if (emailInput.value.trim() !== '') {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value.trim())) {
+                    emailInput.classList.add('error');
+                    isValid = false;
+                } else {
+                    emailInput.classList.remove('error');
+                }
+            } else {
+                emailInput.classList.remove('error');
+            }
+
+            // التحقق من الرسالة
+            if (messageInput.value.trim().length < 10) {
+                messageInput.classList.add('error');
+                isValid = false;
+            } else {
+                messageInput.classList.remove('error');
+            }
+
+            if (isValid) {
+                showToast('تم إرسال طلبكم بنجاح! سنتواصل معكم قريباً');
+                contactForm.reset();
+            }
+        });
+
+        // إزالة حالة الخطأ عند الكتابة
+        [nameInput, phoneInput, emailInput, messageInput].forEach(input => {
+            input.addEventListener('input', () => input.classList.remove('error'));
+        });
+
+        // ===== النشرة البريدية =====
+        document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showToast('تم الاشتراك في النشرة البريدية بنجاح!');
+            e.target.reset();
+        });
+
+        // ===== دالة الإشعار =====
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ===== منع التمرير أثناء شاشة البداية =====
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+            document.body.style.overflow = '';
+        }, 4500);
+    </script>
+</body>
+</html>
